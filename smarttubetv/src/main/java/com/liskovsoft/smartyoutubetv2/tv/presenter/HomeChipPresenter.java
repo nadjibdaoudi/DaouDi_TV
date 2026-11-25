@@ -45,6 +45,8 @@ public final class HomeChipPresenter extends Presenter {
                 boolean segment = isSegment(grid);
                 grid.setHorizontalSpacing(segment ? 0 : Math.round(8 * density));
                 grid.setRowHeight(Math.round((segment ? 46 : 38) * density));
+                grid.setClipToPadding(true); // MEETUBE: chips past the clock pill are cut at the row's end padding
+                grid.setClipChildren(true);
                 if (segment) {
                     grid.addItemDecoration(new SegmentTrack(density));
                 }
@@ -135,8 +137,11 @@ public final class HomeChipPresenter extends Presenter {
             }
             float radius = (bottom - top) / 2f;
             mRect.set(left + 0.5f, top + 0.5f, right - 0.5f, bottom - 0.5f);
+            canvas.save();
+            canvas.clipRect(parent.getPaddingLeft(), 0, parent.getWidth() - parent.getPaddingRight(), parent.getHeight());
             canvas.drawRoundRect(mRect, radius, radius, mFill);
             canvas.drawRoundRect(mRect, radius, radius, mStroke);
+            canvas.restore();
         }
     }
 

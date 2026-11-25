@@ -163,6 +163,19 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
             if (chipRow.getTranslationX() != shift) {
                 chipRow.setTranslationX(shift);
             }
+            // and end 16dp before the clock pill: longer labels (Spanish, German...) ran under it. The row clips to
+            // its padding and scrolls the focused chip into the space left.
+            View branding = getParentFragment().getView().findViewById(R.id.title_branding);
+            if (branding != null && branding.getVisibility() == View.VISIBLE && branding.getWidth() > 0) {
+                int[] brandingLocation = new int[2];
+                branding.getLocationOnScreen(brandingLocation);
+                float chipsRight = chipsLocation[0] - chipRow.getTranslationX() + shift + chipRow.getWidth();
+                int end = Math.max(0, Math.round(chipsRight + 16 * chipRow.getResources().getDisplayMetrics().density -
+                        brandingLocation[0]));
+                if (chipRow.getPaddingRight() != end) {
+                    chipRow.setPadding(chipRow.getPaddingLeft(), chipRow.getPaddingTop(), end, chipRow.getPaddingBottom());
+                }
+            }
             if (getSelectedPosition() == 1) {
                 ViewHolder first = findRowViewHolderByPosition(1);
                 if (!(first instanceof ListRowPresenter.ViewHolder)) {
