@@ -17,10 +17,10 @@ Clear glass, no ads, and videos that start the moment you press OK.
 
 [What's new](https://github.com/yashoncode/meetube-tv/releases/latest) · [All changes](CHANGELOG.md) · [On a phone? Get MeeTube](#meetube-for-your-phone)
 
-<img src=".github/assets/meetube/tv_home.jpg" width="49%" alt="Home with the glass sidebar open">
+<img src=".github/assets/meetube/tv_home.jpg" width="49%" alt="Home: the sidebar as a slim icon rail, the chips and the clock in one glass bar">
 <img src=".github/assets/meetube/tv_player.jpg" width="49%" alt="The player: the title at the top, the buttons in one row at the bottom">
 <img src=".github/assets/meetube/tv_shorts_player.jpg" width="49%" alt="A short in a rounded 9:16 card, its colors glowing around it">
-<img src=".github/assets/meetube/tv_search.jpg" width="49%" alt="Search results with suggestions on top">
+<img src=".github/assets/meetube/tv_search.jpg" width="49%" alt="Search: a glass search bar and filter pills for All, Videos, Shorts, Live, Channels, Playlists and Movies">
 
 </div>
 
@@ -33,24 +33,24 @@ Clear glass, no ads, and videos that start the moment you press OK.
 
 | Your TV | APK |
 |:--|:--|
-| Most TVs and boxes | [MeeTubeTV_1.1.2_armeabi-v7a.apk](https://github.com/yashoncode/meetube-tv/releases/download/tv-v1.1.2/MeeTubeTV_1.1.2_armeabi-v7a.apk) |
-| Newer 64-bit boxes (Nvidia Shield, Google TV Streamer) | [MeeTubeTV_1.1.2_arm64-v8a.apk](https://github.com/yashoncode/meetube-tv/releases/download/tv-v1.1.2/MeeTubeTV_1.1.2_arm64-v8a.apk) |
-| Not sure | [MeeTubeTV_1.1.2_universal.apk](https://github.com/yashoncode/meetube-tv/releases/download/tv-v1.1.2/MeeTubeTV_1.1.2_universal.apk) |
+| Most TVs and boxes | [MeeTubeTV_1.1.5_armeabi-v7a.apk](https://github.com/yashoncode/meetube-tv/releases/download/tv-v1.1.5/MeeTubeTV_1.1.5_armeabi-v7a.apk) |
+| Newer 64-bit boxes (Nvidia Shield, Google TV Streamer) | [MeeTubeTV_1.1.5_arm64-v8a.apk](https://github.com/yashoncode/meetube-tv/releases/download/tv-v1.1.5/MeeTubeTV_1.1.5_arm64-v8a.apk) |
+| Not sure | [MeeTubeTV_1.1.5_universal.apk](https://github.com/yashoncode/meetube-tv/releases/download/tv-v1.1.5/MeeTubeTV_1.1.5_universal.apk) |
 
 2. Open it. Android will ask you to allow installs from that app.
 3. That's it. Sign in with a code to see your subscriptions, or skip that.
 
 Updates: MeeTube TV finds its new versions and installs them. Your history and settings are kept.
 
-## New in 1.1.2
+## New in 1.1.5
 
-Quicker to play, roomier Subscriptions.
+A new sidebar, and search that finds Shorts.
 
-- **Faster starts:** videos start about twice as fast from a card, and about three times as fast right after you open the app.
-- **Subscriptions folds away:** the channel list shrinks to round avatars while you browse the videos, so they get the whole width. A switch in Settings keeps it open.
-- **Sign in anywhere:** the sign-in QR code opens Google's own page, so it works where youtube.com is blocked, and the sign-in code shows again.
-- **Arabic fixed:** the sidebar, the top bar and the player's controls no longer break in Arabic.
-- **Fixes** for the Subscriptions list: the focused channel no longer gets cut off, and the list keeps clear of the sidebar and the top bar.
+- **Icon rail sidebar:** closed, the sidebar stays on screen as a slim rail of icons, and it slides open and shut as one smooth piece. A switch in Settings hides it so the rows get the whole width.
+- **One glass top bar:** the top buttons, the Home chips and the clock share one bar, with the clock in a glass pill.
+- **Search filters:** pills above the results for All, Videos, Shorts, Live, Channels, Playlists and Movies, under a frosted glass search bar.
+- **Live streams fixed:** they play again instead of showing only a still picture.
+- **Cloudflare DNS** in Settings, General, for networks where YouTube is slow.
 
 See every change in the [changelog](CHANGELOG.md).
 
@@ -67,7 +67,7 @@ See every change in the [changelog](CHANGELOG.md).
 <td width="50%">
 
 ### Glass, made for the couch
-A clear glass sidebar floats over Home, and a pill glides between its icons. The card you're on lifts and gets a soft white ring.
+Closed, the sidebar stays as a slim rail of icons and slides open as one smooth piece. The top buttons, the Home chips and the clock share one glass bar, and the card you're on lifts with a soft white ring.
 
 </td>
 </tr>
@@ -94,7 +94,7 @@ Each short plays in a rounded 9:16 card with its colors glowing around it. Up an
 <td>
 
 ### Find it fast
-Type or say what you want. Suggestions sit in pills across the top, and the results line up in rows below.
+Type or say what you want. Pills across the top narrow the results to Videos, Shorts, Live, Channels, Playlists or Movies, and they line up in rows below.
 
 </td>
 </tr>
