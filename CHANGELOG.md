@@ -9,12 +9,50 @@ Every MeeTube TV release, newest first. The phone app has its own changelog in [
 
 | Version | Released | Highlights |
 | :-- | :-- | :-- |
+| [**1.1.5**](#115) | 2026-11-29 | A sidebar icon rail, search filters with Shorts, live streams fixed |
 | [**1.1.2**](#112) | 2026-11-21 | Videos start twice as fast, a foldable Subscriptions list, Arabic fixed |
 | [**1.1.1**](#111) | 2026-11-14 | Its own home on GitHub, the player's clock lines up with the title |
 | [**1.1.0**](#110) | 2026-11-13 | Videos open almost at once, glowing focus, AV1, lighter on memory |
 | [**1.0.0**](#100) | 2026-11-05 | First stable: in-app updates, Shorts player, faster starts |
 | [**0.0.1** Beta](#001-beta) | 2026-11-03 | First beta |
 
+
+## 1.1.5
+
+> **A new sidebar**<br>
+> 📅 2026-11-29 · closes #8, #10
+
+### New
+
+- The closed sidebar stays on screen as a rounded rail of icons, and opening or closing it slides the rows across as one piece. Settings has a switch to hide the rail so the rows get the whole width.
+- The top buttons, the Home chips and the clock share one bar, with the clock in a glass pill. Settings can show the app icon next to it.
+- Search: filter pills above the results for All, Videos, Shorts, Live, Channels, Playlists and Movies.
+- Search: a frosted glass search field, mic and settings buttons, with the results right under the search bar.
+- A row's More item is a glass button instead of an empty card.
+- Cloudflare DNS in Settings, General.
+
+### Changed
+
+- Search no longer shows a row of suggested words while you type.
+- Settings opens without the sidebar.
+- A new UPI QR picture on the donation page.
+
+### Faster
+
+- Videos start a little faster.
+
+### Fixed
+
+- Live streams play again instead of showing only a still picture.
+- Home chips no longer run under the clock in longer languages like Spanish.
+- The latest playback fixes from SmartTube, up to its 32.85 (2026-11-28).
+
+### ✅ Issues resolved
+
+| Issue | What changed |
+| :-- | :-- |
+| [#8](https://github.com/yashoncode/meetube-tv/issues/8) | Cloudflare DNS in Settings, General |
+| [#10](https://github.com/yashoncode/meetube-tv/issues/10) | Live streams play again instead of showing only a picture |
 
 ## 1.1.2
 
