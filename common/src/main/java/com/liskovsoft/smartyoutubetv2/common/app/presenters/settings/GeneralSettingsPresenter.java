@@ -728,6 +728,17 @@ public class GeneralSettingsPresenter extends BasePresenter<Void> {
                 },
                 mPlayerTweaksData.getPreferredDnsType() == PlayerTweaksData.DNS_TYPE_GOOGLE));
 
+        // MEETUBE
+        options.add(UiOptionItem.from("Cloudflare DNS",
+                getContext().getString(R.string.prefer_ipv4_desc),
+                option -> {
+                    // OkHttp is the only engine that supports custom DNS
+                    mPlayerTweaksData.setPlayerDataSource(PlayerTweaksData.PLAYER_DATA_SOURCE_OKHTTP);
+                    mPlayerTweaksData.setPreferredDnsType(PlayerTweaksData.DNS_TYPE_CLOUDFLARE);
+                    mRestartApp = true;
+                },
+                mPlayerTweaksData.getPreferredDnsType() == PlayerTweaksData.DNS_TYPE_CLOUDFLARE));
+
         settingsPresenter.appendRadioCategory(getContext().getString(R.string.preferred_dns), options);
     }
 
