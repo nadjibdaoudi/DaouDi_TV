@@ -69,7 +69,7 @@ public class DateTimeView extends TextView implements TickleListener {
 
             // https://stackoverflow.com/questions/5437674/what-unicode-characters-represent-time/9454080
             //setText(String.format("⌚ %s", time));
-            setText(time);
+            setText(time.replace("am", "AM").replace("pm", "PM")); // MEETUBE: upper-case AM/PM
         }
     }
 

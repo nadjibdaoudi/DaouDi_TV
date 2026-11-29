@@ -1,5 +1,6 @@
 package com.liskovsoft.smartyoutubetv2.tv.ui.browse;
 
+import android.animation.ValueAnimator;
 import android.graphics.Rect;
 import android.graphics.drawable.Drawable;
 import android.graphics.drawable.InsetDrawable;
@@ -44,8 +45,13 @@ final class BrowseGlassDecoration {
     private boolean mClockStyled;
     private boolean mSidebarShown;
     private Drawable mPanel;
+    private int mPanelTop;
+    private int mPanelBottom;
     private int mPanelInset = -1;
     private int mListPaddingRight = -1;
+    private ValueAnimator mRailAnimator;
+    private float mRailOpen = 1f; // 0: the icon rail, 1: the full panel
+    private boolean mRailEnabled = true;
 
     BrowseGlassDecoration(View root, View headers) {
         mRoot = (ViewGroup) root;
@@ -102,6 +108,119 @@ final class BrowseGlassDecoration {
     void setSidebarShown(boolean shown, boolean animate) {
         mSidebarShown = shown;
         shiftOrbs(animate);
+        animateRail(shown ? 1f : 0f, animate);
+    }
+
+    /**
+     * MEETUBE: the closed sidebar stays as an icon rail. One float drives a clip and the panel's alpha: no layout
+     * pass, no blur, so the slide costs a redraw of the sidebar only.
+     */
+    private void animateRail(float target, boolean animate) {
+        if (mRailAnimator != null) {
+            mRailAnimator.cancel();
+        }
+        if (!animate) {
+            applyRail(target);
+            return;
+        }
+        mRailAnimator = ValueAnimator.ofFloat(mRailOpen, target);
+        mRailAnimator.setDuration(280);
+        mRailAnimator.setInterpolator(new DecelerateInterpolator(1.6f));
+        mRailAnimator.addUpdateListener(a -> applyRail((float) a.getAnimatedValue()));
+        mRailAnimator.start();
+    }
+
+    void setRailEnabled(boolean enabled) {
+        mRailEnabled = enabled;
+        applyRail(mRailOpen);
+        if (mHeaders != null) {
+            mHeaders.post(() -> applyRail(mRailOpen)); // the headers re-layout after a section change
+        }
+    }
+
+    private void applyRail(float open) {
+        mRailOpen = open;
+        if (mHeaders == null || Build.VERSION.SDK_INT < 18) {
+            return;
+        }
+        if (mPanel != null) {
+            mPanel.setAlpha(255); // MEETUBE: the glass stays around the rail too
+        }
+        mHeaders.setAlpha(mEnabled && !mRailEnabled ? open : 1f); // no rail: nothing left behind once closed
+        // the pills fade with the panel on the same frame, instead of popping at either end of the slide
+        int pillAlpha = mRailEnabled ? Math.round(255 * open) : 255;
+        ViewGroup grid = mGrid instanceof ViewGroup ? (ViewGroup) mGrid : null;
+        for (int i = 0; grid != null && i < grid.getChildCount(); i++) {
+            View label = grid.getChildAt(i).findViewById(R.id.header_label);
+            Drawable pill = label != null ? ((View) label.getParent()).getBackground() : null;
+            if (pill != null) {
+                pill.setAlpha(pillAlpha);
+            }
+            if (label != null) {
+                label.setAlpha(pillAlpha / 255f); // closed: icons only, no letters peeking past the rail
+            }
+        }
+        if (!mEnabled || !mRailEnabled || open >= 1f || mHeaders.getWidth() == 0) {
+            mHeaders.setClipBounds(null);
+            if (Build.VERSION.SDK_INT >= 21) {
+                mHeaders.setClipToOutline(false);
+            }
+            return;
+        }
+        int margin = mHeaders.getResources().getDimensionPixelSize(R.dimen.browse_sidebar_panel_inset);
+        float rail = shift() + margin + (mHeaders.getResources().getDimensionPixelSize(R.dimen.browse_sidebar_rail_width) - margin)
+                / mHeaders.getScaleX(); // the rail's edge in the sidebar's unscaled units
+        float icon = railIconX();
+        if (icon > 0) {
+            rail = 2 * icon - shift() - margin - mHeaders.getResources().getDimensionPixelSize(R.dimen.browse_sidebar_panel_padding); // the pill's edges equally far from the icons' middle
+        }
+        int full = mHeaders.getWidth() - mPanelInset; // the open panel's right edge
+        int right = Math.round(rail + (full - rail) * open);
+        if (mPanel != null) {
+            mPanel.setBounds(0, 0, right + mPanelInset, mHeaders.getHeight()); // rounded at the moving edge
+            mHeaders.invalidate();
+        }
+        if (Build.VERSION.SDK_INT >= 21) {
+            // MEETUBE: clip to the panel's rounded shape, so a pill cut mid-slide ends in a curve, not a flat edge
+            mClipRight = right;
+            if (mHeaders.getOutlineProvider() != mPanelOutline) {
+                mHeaders.setOutlineProvider(mPanelOutline);
+            }
+            mHeaders.setClipToOutline(true);
+            mHeaders.invalidateOutline();
+        } else {
+            mHeaders.setClipBounds(new Rect(0, 0, right + 2, mHeaders.getHeight()));
+        }
+    }
+
+    private int mClipRight;
+    private final android.view.ViewOutlineProvider mPanelOutline = Build.VERSION.SDK_INT < 21 ? null : new android.view.ViewOutlineProvider() {
+        @Override
+        public void getOutline(View view, android.graphics.Outline outline) {
+            outline.setRoundRect(0, mPanelTop, mClipRight, view.getHeight() - mPanelBottom,
+                    31 * view.getResources().getDisplayMetrics().density);
+        }
+    };
+
+    /** MEETUBE: the sections centered on the screen's height, never above the rows' top. */
+    private int listTop() {
+        int top = mGrid.getResources().getDimensionPixelSize(R.dimen.lb_browse_rows_margin_top);
+        int count = itemCount();
+        if (count > 0) {
+            int screen = mRoot != null && mRoot.getHeight() > 0 ? mRoot.getHeight() : mGrid.getResources().getDisplayMetrics().heightPixels;
+            top = Math.max(top, (screen - count * pitch()) / 2 - (mRoot != null ? layoutTop(mGrid) : 0));
+        }
+        return top;
+    }
+
+    private int pitch() {
+        return mGrid.getResources().getDimensionPixelSize(R.dimen.browse_sidebar_item_height) +
+                mGrid.getResources().getDimensionPixelSize(R.dimen.browse_sidebar_item_spacing);
+    }
+
+    private int itemCount() {
+        RecyclerView.Adapter<?> adapter = mGrid instanceof RecyclerView ? ((RecyclerView) mGrid).getAdapter() : null;
+        return adapter != null ? adapter.getItemCount() : 0;
     }
 
     void setEnabled(boolean enabled) {
@@ -112,6 +231,10 @@ final class BrowseGlassDecoration {
                 updatePanel();
             } else {
                 mHeaders.setBackground(mHeaderBackground);
+                if (mGrid != null) {
+                    mGrid.setTranslationX(0);
+                    mGrid.setTranslationY(0);
+                }
                 restorePadding(mHeaders, mHeaderPadding);
                 ViewGroup.LayoutParams lp = mHeaders.getLayoutParams();
                 if (lp != null && lp.height != ViewGroup.LayoutParams.MATCH_PARENT) {
@@ -123,7 +246,8 @@ final class BrowseGlassDecoration {
                 // MEETUBE: 20dp inside the floating card; keep Leanback's fixed top and scrolling.
                 int listInset = mGrid.getResources().getDimensionPixelSize(R.dimen.browse_sidebar_panel_inset) +
                         mGrid.getResources().getDimensionPixelSize(R.dimen.browse_sidebar_panel_padding);
-                int listTop = mGrid.getResources().getDimensionPixelSize(R.dimen.lb_browse_rows_margin_top);
+                // MEETUBE: the sections sit centered on the screen's height, never above the rows' top.
+                int listTop = listTop();
                 mGrid.setPadding(enabled ? listInset : mGridPadding[0], enabled ? listTop : mGridPadding[1],
                         enabled && mListPaddingRight >= 0 ? mListPaddingRight : mGridPadding[2],
                         enabled ? Math.max(mGridPadding[3], listInset) : mGridPadding[3]);
@@ -160,9 +284,13 @@ final class BrowseGlassDecoration {
             // MEETUBE: use the panel's insets for both the orb row and the pills; inside the panel they are scaled
             // with it, from its left edge.
             int margin = mOrbRow.getResources().getDimensionPixelSize(R.dimen.browse_sidebar_panel_inset);
-            float start = margin + mOrbRow.getResources().getDimensionPixelSize(R.dimen.browse_sidebar_panel_padding) *
+            float start = shift() + margin + mOrbRow.getResources().getDimensionPixelSize(R.dimen.browse_sidebar_panel_padding) *
                     mHeaders.getScaleX();
             target = start - (mOrbRow.getLeft() + first.getLeft() * mOrbRow.getScaleX());
+        } else if (mEnabled && mRailEnabled && first != null && mOrbRow.getWidth() > 0) {
+            // MEETUBE: closed: the first orb sits on the rail icons' middle line
+            float center = railIconCenter();
+            target = center - first.getWidth() * mOrbRow.getScaleX() / 2f - (mOrbRow.getLeft() + first.getLeft() * mOrbRow.getScaleX());
         }
         if (animate) {
             mOrbRow.animate().translationX(target).setDuration(250).setInterpolator(new DecelerateInterpolator()).start();
@@ -170,6 +298,32 @@ final class BrowseGlassDecoration {
             mOrbRow.animate().cancel();
             mOrbRow.setTranslationX(target);
         }
+    }
+
+    /** MEETUBE: the first rail icon's middle x, in the sidebar's unscaled units; 0 before layout. */
+    private float railIconX() {
+        View child = mGrid instanceof ViewGroup && ((ViewGroup) mGrid).getChildCount() > 0 ? ((ViewGroup) mGrid).getChildAt(0) : null;
+        View icon = child != null ? child.findViewById(R.id.header_icon) : null;
+        if (icon == null || icon.getWidth() == 0) {
+            return 0;
+        }
+        float x = icon.getWidth() / 2f;
+        for (View v = icon; v != null && v != mHeaders; v = v.getParent() instanceof View ? (View) v.getParent() : null) {
+            x += v.getLeft() + v.getTranslationX();
+        }
+        return x;
+    }
+
+    /** MEETUBE: how far the sidebar and the top-left buttons sit off the screen's left edge. */
+    private int shift() {
+        return mHeaders != null ? mHeaders.getResources().getDimensionPixelSize(R.dimen.browse_sidebar_shift) : 0;
+    }
+
+    /** MEETUBE: x of the rail icons' middle: list inset + pill start + half an icon. */
+    private float railIconCenter() {
+        android.content.res.Resources r = mOrbRow.getResources();
+        return shift() + r.getDimensionPixelSize(R.dimen.browse_sidebar_panel_inset) + r.getDimensionPixelSize(R.dimen.browse_sidebar_panel_padding) +
+                r.getDimensionPixelSize(R.dimen.browse_sidebar_item_padding_start) + r.getDimensionPixelSize(R.dimen.browse_sidebar_icon_size) / 2f;
     }
 
     /**
@@ -197,7 +351,7 @@ final class BrowseGlassDecoration {
         }
         if (mGrid instanceof ViewGroup && right > 0 && mGrid.getWidth() > 0) {
             ViewGroup grid = (ViewGroup) mGrid;
-            int paddingRight = Math.max(0, grid.getLeft() + grid.getWidth() - right);
+            int paddingRight = Math.max(0, grid.getLeft() + grid.getWidth() - right + 2 * inner); // pills centered in the panel
             if (grid.getPaddingRight() != paddingRight) {
                 mListPaddingRight = paddingRight;
                 grid.setPadding(grid.getPaddingLeft(), grid.getPaddingTop(), paddingRight, grid.getPaddingBottom());
@@ -206,21 +360,58 @@ final class BrowseGlassDecoration {
                 // and a pill that only wraps its label still reaches the edge
                 View label = grid.getChildAt(i).findViewById(R.id.header_label);
                 View pill = label != null ? (View) label.getParent() : null;
-                if (pill != null && pill.getMinimumWidth() != rowWidth) {
-                    pill.setMinimumWidth(rowWidth);
+                if (pill != null && pill.getMinimumWidth() != rowWidth - 2 * inner) {
+                    pill.setMinimumWidth(rowWidth - 2 * inner);
                 }
             }
         }
         // the sidebar's width (lb_headers_fragment); nothing measured yet: the full width
         int width = mHeaders.getResources().getDimensionPixelSize(R.dimen.lb_browse_headers_width);
         int inset = right > 0 ? Math.max(0, width - right - inner) : margin;
-        if (inset == mPanelInset && mPanel != null && mHeaders.getBackground() == mPanel) {
+        int top = margin, bottom = margin;
+        int count = itemCount();
+        if (mGrid != null && count > 0 && mHeaders.getHeight() > 0) {
+            int listTop = listTop();
+            if (mGrid.getPaddingTop() != listTop) { // the sections arrived after setEnabled: center them now
+                mGrid.setPadding(mGrid.getPaddingLeft(), listTop, mGrid.getPaddingRight(), mGrid.getPaddingBottom());
+            }
+            int gridTop = layoutTop(mGrid) - layoutTop(mHeaders);
+            int itemsTop = listTop;
+            ViewGroup grid = (ViewGroup) mGrid;
+            if (grid.getChildCount() > 0 && ((RecyclerView) mGrid).getChildAdapterPosition(grid.getChildAt(0)) == 0) {
+                itemsTop = grid.getChildAt(0).getTop(); // where Leanback really put them
+            }
+            int shift = 0;
+            if (mRoot != null && mRoot.getHeight() > 0 && grid.getChildCount() > 0) {
+                // MEETUBE: Leanback's alignment ignores the padding: slide the list onto the middle line. Measured on
+                // screen, since the sidebar is scaled; the shift is in its unscaled units.
+                int[] root = new int[2], item = new int[2];
+                mRoot.getLocationOnScreen(root);
+                grid.getChildAt(0).getLocationOnScreen(item);
+                float scale = mHeaders.getScaleY() * mGrid.getScaleY();
+                float itemsMid = item[1] - root[1] + (count * pitch() - mGrid.getResources().getDimensionPixelSize(R.dimen.browse_sidebar_item_spacing)) * scale / 2f;
+                float delta = (mRoot.getHeight() / 2f - itemsMid) / scale;
+                shift = Math.round(mGrid.getTranslationY() + delta);
+                if (Math.abs(delta) >= 1) {
+                    mGrid.setTranslationY(shift);
+                }
+            }
+            top = Math.max(margin, gridTop + shift + itemsTop - inner);
+            bottom = Math.max(margin, mHeaders.getHeight() - (gridTop + shift + itemsTop + count * pitch() + inner));
+        }
+        if (inset == mPanelInset && top == mPanelTop && bottom == mPanelBottom && mPanel != null && mHeaders.getBackground() == mPanel) {
             return;
         }
         mPanelInset = inset;
+        mPanelTop = top;
+        mPanelBottom = bottom;
         mPanel = new InsetDrawable(ContextCompat.getDrawable(mHeaders.getContext(), R.drawable.browse_sidebar_panel),
-                margin, margin, inset, margin);
+                margin + shift() + inner, top, inset, bottom); // the right edge stays inside the sidebar
+        if (mGrid != null && mGrid.getTranslationX() != shift() + inner) {
+            mGrid.setTranslationX(shift() + inner); // MEETUBE: the sidebar sits a little off the screen's edge
+        }
         mHeaders.setBackground(mPanel);
+        applyRail(mRailOpen); // a new size moves the clip edge
         // InsetDrawable must not move the grid or its focus targets.
         restorePadding(mHeaders, mHeaderPadding);
     }
@@ -293,8 +484,8 @@ final class BrowseGlassDecoration {
         if (style) {
             mClock.setBackgroundResource(R.drawable.browse_glass_title_pill);
             float density = mClock.getResources().getDisplayMetrics().density;
-            mClock.setPadding(Math.round(12 * density), Math.round(4 * density),
-                    Math.round(12 * density), Math.round(4 * density));
+            mClock.setPadding(Math.round(16 * density), Math.round(4 * density),
+                    Math.round(16 * density), Math.round(4 * density));
         } else {
             mClock.setBackground(mClockBackground);
             restorePadding(mClock, mClockPadding);

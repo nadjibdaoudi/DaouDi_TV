@@ -35,6 +35,7 @@ import com.liskovsoft.smartyoutubetv2.tv.adapter.VideoGroupObjectAdapter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.ChannelHeaderPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.ChannelHeaderPresenter.ChannelHeaderCallback;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.HomeChipPresenter;
+import com.liskovsoft.smartyoutubetv2.tv.presenter.MoreButtonPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.ShortsCardPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.VideoCardPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.CustomListRowPresenter;
@@ -63,6 +64,21 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
     private VideoGroupPresenter mMainPresenter;
     private VideoCardPresenter mCardPresenter;
     private ShortsCardPresenter mShortsPresenter;
+    // MEETUBE: a row's "More" item is a pill button, not an empty card
+    private final androidx.leanback.widget.PresenterSelector mCardsAndMore = new androidx.leanback.widget.PresenterSelector() {
+        private MoreButtonPresenter mMore;
+
+        @Override
+        public Presenter getPresenter(Object item) {
+            if (item instanceof Video && ((Video) item).isContinuation()) {
+                if (mMore == null) {
+                    mMore = new MoreButtonPresenter(mCardPresenter);
+                }
+                return mMore;
+            }
+            return mCardPresenter;
+        }
+    };
     private final HomeChipPresenter mHomeChipPresenter = new HomeChipPresenter(); // MEETUBE: only Home's navigation row.
     private int mSelectedRowIndex = -1;
     private boolean mHomeFirstVideoPending; // MEETUBE: wait for asynchronous content, once per fresh load.
@@ -420,8 +436,9 @@ public abstract class MultipleRowsFragment extends RowsSupportFragment implement
 
             // MEETUBE: use the normal row-adapter presenter choice for the special chip Videos.
             boolean chips = BrowsePresenter.isHomeChipGroup(group);
-            VideoGroupObjectAdapter videoGroupAdapter = new VideoGroupObjectAdapter(group,
-                    chips ? mHomeChipPresenter : group.isShorts() ? mShortsPresenter : mCardPresenter);
+            VideoGroupObjectAdapter videoGroupAdapter = chips || group.isShorts() ?
+                    new VideoGroupObjectAdapter(group, chips ? mHomeChipPresenter : mShortsPresenter) :
+                    new VideoGroupObjectAdapter(group, mCardsAndMore);
 
             mVideoGroupAdapters.put(videoGroupId, videoGroupAdapter);
 

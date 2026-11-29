@@ -219,6 +219,11 @@ public class VideoCardPresenter extends LongClickPresenter {
                 context.getString(R.string.header_shorts).toUpperCase();
     }
 
+    /** MEETUBE: the thumbnail's height, for items that line up with it. */
+    public int getThumbHeight() {
+        return mHeight;
+    }
+
     private void updateDimensions(Context context) {
         Pair<Integer, Integer> dimens = getCardDimensPx(context);
 

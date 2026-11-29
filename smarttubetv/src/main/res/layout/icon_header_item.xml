@@ -16,12 +16,13 @@
         android:background="@drawable/browse_sidebar_current"
         android:importantForAccessibility="no"
         android:focusable="false"
-        android:visibility="invisible" />
+        android:visibility="gone" />
 
     <ImageView
         android:id="@+id/header_icon"
-        android:layout_width="@dimen/browse_sidebar_icon_size"
-        android:layout_height="@dimen/browse_sidebar_icon_size"
+        android:layout_width="36dp"
+        android:layout_height="36dp"
+        android:padding="6dp"
         android:contentDescription="@string/header_icon" />
 
     <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.marqueetextviewcompat.HeaderMarqueeTextViewCompat
@@ -29,7 +30,7 @@
         android:layout_width="0dp"
         android:layout_weight="1"
         android:layout_height="wrap_content"
-        android:layout_marginStart="12dp"
+        android:layout_marginStart="6dp"
         android:fontFamily="sans-serif-medium"
         android:textStyle="normal"
         android:textSize="@dimen/browse_sidebar_text_size"

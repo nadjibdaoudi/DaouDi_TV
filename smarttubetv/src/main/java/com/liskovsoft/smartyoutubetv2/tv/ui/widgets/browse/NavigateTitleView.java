@@ -231,9 +231,25 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
         } else {
             search.setNextFocusLeftId(enabled ? R.id.settings_orb : View.NO_ID);
         }
-        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) search.getLayoutParams();
-        params.setMarginStart(enabled ? getResources().getDimensionPixelSize(R.dimen.search_bar_right_items_margin) : 0);
-        search.setLayoutParams(params);
+        updateOrbGaps();
+    }
+
+    /** MEETUBE: profile, Settings, Search; a gap only after a visible orb, so the first one sits flush left. */
+    private void updateOrbGaps() {
+        View account = findViewById(R.id.account_orb);
+        View settings = findViewById(R.id.settings_orb);
+        boolean accountShown = account.getVisibility() != View.GONE;
+        setGap(settings, accountShown);
+        setGap(getSearchAffordanceView(), accountShown || settings.getVisibility() != View.GONE);
+    }
+
+    private void setGap(View view, boolean gap) {
+        ViewGroup.MarginLayoutParams params = (ViewGroup.MarginLayoutParams) view.getLayoutParams();
+        int start = gap ? getResources().getDimensionPixelSize(R.dimen.search_bar_right_items_margin) : 0;
+        if (params.getMarginStart() != start) {
+            params.setMarginStart(start);
+            view.setLayoutParams(params);
+        }
     }
 
     @Override
@@ -264,6 +280,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
 
         if (mIsAccountViewEnabled) {
             mAccountView.setVisibility(mSearchVisibility);
+            updateOrbGaps();
         }
 
         if (mIsLanguageViewEnabled) {
@@ -296,6 +313,11 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
 
         MainUIData mainUIData = MainUIData.instance(getContext());
         mainUIData.setOnChange(this);
+
+        View heart = findViewById(R.id.title_heart);
+        if (heart != null) {
+            heart.setVisibility(mainUIData.isClockLogoEnabled() ? View.VISIBLE : View.GONE);
+        }
 
         mInitDone = true;
     }
@@ -344,6 +366,7 @@ public class NavigateTitleView extends TitleView implements OnDataChange, Accoun
 
         mSearchOrbView.setVisibility(mIsSearchOrbEnabled ? View.VISIBLE : View.GONE);
         mAccountView.setVisibility(mIsAccountViewEnabled ? View.VISIBLE : View.GONE);
+        updateOrbGaps();
         mLanguageView.setVisibility(mIsLanguageViewEnabled ? View.VISIBLE : View.GONE);
         mGlobalClock.setVisibility(mIsGlobalClockEnabled ? View.VISIBLE : View.GONE);
         mGlobalDate.setVisibility(mIsGlobalClockEnabled ? View.VISIBLE : View.GONE);

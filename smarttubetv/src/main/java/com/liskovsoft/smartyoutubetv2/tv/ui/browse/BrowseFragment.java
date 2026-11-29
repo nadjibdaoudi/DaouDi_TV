@@ -30,6 +30,7 @@ import androidx.leanback.widget.TitleHelper;
 import com.liskovsoft.sharedutils.helpers.Helpers;
 import com.liskovsoft.mediaserviceinterfaces.data.MediaGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.BrowseSection;
+import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.SettingsGroup;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.VideoGroup;
@@ -193,6 +194,9 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
         setBrowseTransitionListener(new BrowseTransitionListener() {
             @Override
             public void onHeadersTransitionStart(boolean withHeaders) {
+                if (withHeaders) {
+                    setRailCollapsed(false);
+                }
                 if (mGlassDecoration != null) {
                     mGlassDecoration.setSidebarShown(withHeaders, true);
                 }
@@ -200,8 +204,31 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
                     returnFromSettings(false);
                 }
             }
+
+            @Override
+            public void onHeadersTransitionStop(boolean withHeaders) {
+                setRailCollapsed(!withHeaders);
+            }
         });
         updateSettingsButton();
+    }
+
+    /** MEETUBE: off in Settings, the closed sidebar hides fully instead of leaving the icon rail. */
+    private boolean isRailEnabled() {
+        return mGlassEnabled && getContext() != null && MainUIData.instance(getContext()).isSidebarRailEnabled()
+                && mGlassSelectedHeaderId != MediaGroup.TYPE_SETTINGS; // MEETUBE: Settings gets the whole screen
+    }
+
+    /** MEETUBE: collapsed, the rail drops the pills and keeps the icons; expanded, they return. */
+    private void setRailCollapsed(boolean collapsed) {
+        for (BrowseHeaderItemPresenter presenter : mGlassHeaderPresenters.values()) {
+            presenter.setCollapsed(collapsed);
+        }
+    }
+
+    @Override
+    protected int getHeadersRailWidth() {
+        return isRailEnabled() ? getResources().getDimensionPixelSize(R.dimen.browse_sidebar_rail_width) : 0;
     }
 
     private void updateSettingsButton() {
@@ -358,6 +385,7 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
                 if (presenter == null) {
                     presenter = new BrowseHeaderItemPresenter(getHeaderResId(o), getIconUrl(o));
                     presenter.setGlassState(mGlassEnabled, mGlassSelectedHeaderId);
+                    presenter.setCollapsed(!isShowingHeaders());
                     mGlassHeaderPresenters.put(o.hashCode(), presenter);
                 }
 
@@ -401,6 +429,8 @@ public class BrowseFragment extends BrowseSupportFragment implements BrowseView 
             return;
         }
         mGlassDecoration.setEnabled(mGlassEnabled);
+        mGlassDecoration.setRailEnabled(isRailEnabled());
+        getHeadersSupportFragment().setRailVisible(isRailEnabled());
         int brandColor = ContextCompat.getColor(getContext(), Helpers.getThemeAttr(getContext(), R.attr.brandColor));
         int accentColor = ContextCompat.getColor(getContext(), Helpers.getThemeAttr(getContext(), R.attr.brandAccentColor));
         setBrandColor(mGlassEnabled ? android.graphics.Color.TRANSPARENT : brandColor);

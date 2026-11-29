@@ -1069,8 +1069,10 @@ public class BrowseSupportFragment extends BaseSupportFragment {
                 if (mBrowseTransitionListener != null) {
                     mBrowseTransitionListener.onHeadersTransitionStart(withHeaders);
                 }
+                final int rowsFrom = mScaleFrameLayout.getLeft();
                 TransitionHelper.runTransition(
                         withHeaders ? mSceneWithHeaders : mSceneWithoutHeaders, mHeadersTransition);
+                slideRows(rowsFrom);
                 if (mHeadersBackStackEnabled) {
                     if (!withHeaders) {
                         getFragmentManager().beginTransaction()
@@ -1352,10 +1354,49 @@ public class BrowseSupportFragment extends BaseSupportFragment {
         return root;
     }
 
+    // MEETUBE: inflating the transition XML on every toggle cost up to 11ms of the first frame; each direction
+    // loads once. TransitionManager runs a clone, and the listener reads mShowingHeaders, so reuse is safe.
+    private Object mHeadersInTransition;
+    private Object mHeadersOutTransition;
+
+    /** MEETUBE: the rows jump to their new margin, then slide there as one piece: a translation, no relayout. */
+    private void slideRows(final int from) {
+        mScaleFrameLayout.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
+            @Override
+            public boolean onPreDraw() {
+                mScaleFrameLayout.getViewTreeObserver().removeOnPreDrawListener(this);
+                mScaleFrameLayout.animate().cancel();
+                mScaleFrameLayout.setTranslationX(from - mScaleFrameLayout.getLeft());
+                mScaleFrameLayout.animate().translationX(0).setDuration(250)
+                        .setInterpolator(new android.view.animation.DecelerateInterpolator()).start();
+                // skip this frame: listeners that ran before this one (Home's chips) saw the rows without their slide
+                return false;
+            }
+        });
+    }
+
     void createHeadersTransition() {
+        Object cached = mShowingHeaders ? mHeadersInTransition : mHeadersOutTransition;
+        if (cached != null) {
+            mHeadersTransition = cached;
+            return;
+        }
         mHeadersTransition = TransitionHelper.loadTransition(getContext(),
                 mShowingHeaders
                         ? R.transition.lb_browse_headers_in : R.transition.lb_browse_headers_out);
+        // MEETUBE: the rows and the top bar slide on their own (slideRows, the glass orbs); bounds animated per
+        // frame relaid every card and chip on its own delay, so they stuttered against each other.
+        TransitionHelper.exclude(mHeadersTransition, mScaleFrameLayout, true);
+        TransitionHelper.excludeChildren(mHeadersTransition, mScaleFrameLayout, true);
+        if (getTitleView() != null) {
+            TransitionHelper.exclude(mHeadersTransition, getTitleView(), true);
+            TransitionHelper.excludeChildren(mHeadersTransition, getTitleView(), true);
+        }
+        if (mShowingHeaders) {
+            mHeadersInTransition = mHeadersTransition;
+        } else {
+            mHeadersOutTransition = mHeadersTransition;
+        }
 
         TransitionHelper.addTransitionListener(mHeadersTransition, new TransitionListener() {
             @Override
@@ -1473,7 +1514,7 @@ public class BrowseSupportFragment extends BaseSupportFragment {
         View containerList;
         containerList = mHeadersSupportFragment.getView();
         lp = (MarginLayoutParams) containerList.getLayoutParams();
-        lp.setMarginStart(onScreen ? 0 : -headersHiddenOffset());
+        lp.setMarginStart(onScreen || getHeadersRailWidth() > 0 ? 0 : -headersHiddenOffset());
         containerList.setLayoutParams(lp);
     }
 
@@ -1490,6 +1531,11 @@ public class BrowseSupportFragment extends BaseSupportFragment {
         return Math.max(mContainerListMarginStart, getResources().getDimensionPixelSize(R.dimen.lb_browse_headers_width));
     }
 
+    /** MEETUBE: width the closed sidebar keeps on screen as an icon rail; 0 hides it fully. */
+    protected int getHeadersRailWidth() {
+        return 0;
+    }
+
     void showHeaders(boolean show) {
         if (DEBUG) Log.v(TAG, "showHeaders " + show);
         mHeadersSupportFragment.setHeadersEnabled(show);
@@ -1499,7 +1545,7 @@ public class BrowseSupportFragment extends BaseSupportFragment {
 
     private void expandMainFragment(boolean expand) {
         MarginLayoutParams params = (MarginLayoutParams) mScaleFrameLayout.getLayoutParams();
-        params.setMarginStart(!expand ? mContainerListMarginStart : 0);
+        params.setMarginStart(!expand ? mContainerListMarginStart : getHeadersRailWidth());
         mScaleFrameLayout.setLayoutParams(params);
         mMainFragmentAdapter.setExpand(expand);
 

@@ -82,6 +82,7 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
     private OnHeaderViewSelectedListener mOnHeaderViewSelectedListener;
     OnHeaderClickedListener mOnHeaderClickedListener;
     private boolean mHeadersEnabled = true;
+    private boolean mRailVisible;
     private boolean mHeadersGone = false;
     private int mBackgroundColor;
     private boolean mBackgroundColorSet;
@@ -186,13 +187,19 @@ public class HeadersSupportFragment extends BaseRowSupportFragment {
         if (listView != null) {
             getView().setVisibility(mHeadersGone ? View.GONE : View.VISIBLE);
             if (!mHeadersGone) {
-                if (mHeadersEnabled) {
+                if (mHeadersEnabled || mRailVisible) {
                     listView.setChildrenVisibility(View.VISIBLE);
                 } else {
                     listView.setChildrenVisibility(View.INVISIBLE);
                 }
             }
         }
+    }
+
+    /** MEETUBE: keeps the icons drawn while the sidebar is closed, for the icon rail. */
+    public void setRailVisible(boolean visible) {
+        mRailVisible = visible;
+        updateListViewVisibility();
     }
 
     void setHeadersEnabled(boolean enabled) {

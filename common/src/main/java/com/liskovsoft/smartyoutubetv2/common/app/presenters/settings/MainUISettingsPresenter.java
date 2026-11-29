@@ -223,6 +223,20 @@ public class MainUISettingsPresenter extends BasePresenter<Void> {
                 option -> mMainUIData.setTitleGreetingEnabled(option.isSelected()),
                 mMainUIData.isTitleGreetingEnabled()));
 
+        // MEETUBE: off, the closed sidebar hides fully and the rows use the whole width.
+        options.add(UiOptionItem.from(getContext().getString(R.string.sidebar_rail),
+                option -> {
+                    mMainUIData.setSidebarRailEnabled(option.isSelected());
+                    mRestartApp = true;
+                },
+                mMainUIData.isSidebarRailEnabled()));
+        options.add(UiOptionItem.from(getContext().getString(R.string.clock_logo),
+                option -> {
+                    mMainUIData.setClockLogoEnabled(option.isSelected());
+                    mRestartApp = true;
+                },
+                mMainUIData.isClockLogoEnabled()));
+
         options.add(UiOptionItem.from(getContext().getString(R.string.home_chips_pills),
                 option -> {
                     mMainUIData.setHomeChipPillsEnabled(option.isSelected());

@@ -31,6 +31,18 @@
                   android:gravity="center_vertical"
                   android:baselineAligned="false"
                   android:layout_gravity="center_vertical|start">
+        <!-- MEETUBE: profile, Settings, Search from the left; Java gaps only the visible ones. -->
+        <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.search.LongClickSearchOrbView
+            android:id="@+id/account_orb"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:transitionGroup="true"
+            app:searchOrbIcon="@drawable/browse_title_account"
+            app:searchOrbColor="@color/orb_color"
+            app:searchOrbBrightColor="@color/orb_bright_color"
+            app:searchOrbIconColor="@color/orb_icon_color"
+            android:visibility="gone" />
+
         <!-- MEETUBE: only browse supplies a Settings handler. -->
         <androidx.leanback.widget.SearchOrbView
             android:id="@+id/settings_orb"
@@ -50,22 +62,8 @@
             android:transitionGroup="true"
             android:layout_gravity="center_vertical|start"
             android:nextFocusLeft="@id/settings_orb"
-            android:nextFocusRight="@id/account_orb"
-            android:visibility="invisible" />
-
-        <com.liskovsoft.smartyoutubetv2.tv.ui.widgets.search.LongClickSearchOrbView
-            android:id="@+id/account_orb"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:transitionGroup="true"
-            android:layout_marginStart="@dimen/search_bar_right_items_margin"
-            android:nextFocusLeft="@id/title_orb"
             android:nextFocusRight="@id/language_orb"
-            app:searchOrbIcon="@drawable/browse_title_account"
-            app:searchOrbColor="@color/orb_color"
-            app:searchOrbBrightColor="@color/orb_bright_color"
-            app:searchOrbIconColor="@color/orb_icon_color"
-            android:visibility="gone" />
+            android:visibility="invisible" />
 
         <androidx.leanback.widget.SearchOrbView
             android:id="@+id/language_orb"
@@ -73,7 +71,7 @@
             android:layout_height="wrap_content"
             android:transitionGroup="true"
             android:layout_marginStart="@dimen/search_bar_right_items_margin"
-            android:nextFocusLeft="@id/account_orb"
+            android:nextFocusLeft="@id/title_orb"
             android:nextFocusRight="@id/exit_pip"
             app:searchOrbIcon="@drawable/search_bar_language_orb"
             app:searchOrbColor="@color/orb_color"

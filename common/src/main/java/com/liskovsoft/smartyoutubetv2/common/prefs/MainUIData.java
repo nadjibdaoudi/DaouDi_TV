@@ -146,6 +146,24 @@ public class MainUIData extends DataChangeBase implements ProfileChangeListener 
         onDataChange();
     }
 
+    // MEETUBE: the closed sidebar stays as an icon rail unless this is off.
+    public boolean isClockLogoEnabled() {
+        return mPrefs.getBoolean("meetube_clock_logo", false);
+    }
+
+    public void setClockLogoEnabled(boolean enabled) {
+        mPrefs.putBoolean("meetube_clock_logo", enabled);
+    }
+
+    public boolean isSidebarRailEnabled() {
+        return mPrefs.getBoolean("meetube_sidebar_rail", true);
+    }
+
+    public void setSidebarRailEnabled(boolean enabled) {
+        mPrefs.putBoolean("meetube_sidebar_rail", enabled);
+        onDataChange();
+    }
+
     // MEETUBE: Home's chips share one segmented glass track unless this is on.
     public boolean isHomeChipPillsEnabled() {
         return mPrefs.getBoolean("meetube_home_chip_pills", false);

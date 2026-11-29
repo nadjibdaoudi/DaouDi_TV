@@ -42,6 +42,7 @@ public final class BrowseHeaderItemPresenter extends IconHeaderItemPresenter {
     private ColorStateList mOriginalTextColors;
     private boolean mGlassEnabled = true;
     private long mSelectedHeaderId = -1;
+    private boolean mCollapsed;
 
     public BrowseHeaderItemPresenter(int resId, String iconUrl) {
         super(resId, iconUrl);
@@ -82,6 +83,13 @@ public final class BrowseHeaderItemPresenter extends IconHeaderItemPresenter {
         }
     }
 
+    public void setCollapsed(boolean collapsed) {
+        if (mCollapsed == collapsed) {
+            return;
+        }
+        mCollapsed = collapsed; // pills bound from now on; the rail animation fades the visible ones
+    }
+
     @Override
     protected void onSelectLevelChanged(ViewHolder holder) {
         if (mGlassEnabled) {
@@ -92,7 +100,11 @@ public final class BrowseHeaderItemPresenter extends IconHeaderItemPresenter {
     }
 
     private void updateStyle(View view) {
+        // MEETUBE: collapsing fades the pill instead of swapping it: a new background forces a layout pass mid-slide.
         view.setBackgroundResource(mGlassEnabled ? R.drawable.browse_glass_header : android.R.color.transparent);
+        if (view.getBackground() != null) {
+            view.getBackground().mutate().setAlpha(mCollapsed ? 0 : 255);
+        }
         // MEETUBE: roomy, stable content insets; focus never changes an item's geometry.
         int start = mGlassEnabled ? view.getResources().getDimensionPixelSize(R.dimen.browse_sidebar_item_padding_start) : 0;
         int end = mGlassEnabled ? view.getResources().getDimensionPixelSize(R.dimen.browse_sidebar_item_padding_end) : 0;
@@ -110,8 +122,9 @@ public final class BrowseHeaderItemPresenter extends IconHeaderItemPresenter {
         ImageView icon = view.findViewById(R.id.header_icon);
         View indicator = view.findViewById(R.id.browse_header_indicator);
         // MEETUBE: the current section stays marked when focus moves to content or the orbs.
-        indicator.setVisibility(!mGlassEnabled ? View.GONE :
-                view.isActivated() && !view.hasFocus() ? View.VISIBLE : View.INVISIBLE);
+        indicator.setVisibility(View.GONE);
+        // MEETUBE: the current section glows instead of a leading line
+        icon.setBackgroundResource(mGlassEnabled && view.isActivated() && !view.hasFocus() ? R.drawable.browse_sidebar_glow : 0);
         if (mGlassEnabled && view.hasFocus()) {
             label.setTextColor(0xFF141414);
             icon.setColorFilter(0xFF141414);

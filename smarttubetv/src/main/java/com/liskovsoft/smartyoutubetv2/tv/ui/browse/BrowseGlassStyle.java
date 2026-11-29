@@ -85,8 +85,61 @@ public final class BrowseGlassStyle {
             info.setBackgroundResource(selected ? R.drawable.browse_glass_caption_selected : R.drawable.browse_glass_caption);
         }
         if (Build.VERSION.SDK_INT >= 23) {
-            card.setForeground(selected ? card.getContext().getDrawable(R.drawable.browse_glass_card_ring) : null);
+            android.graphics.drawable.Drawable ring = null;
+            if (selected) {
+                ring = card.getContext().getDrawable(R.drawable.browse_glass_card_ring).mutate();
+                if (ring instanceof android.graphics.drawable.GradientDrawable) {
+                    ((android.graphics.drawable.GradientDrawable) ring).setStroke(
+                            Math.round(2 * card.getResources().getDisplayMetrics().density), ambientColor(card));
+                }
+            }
+            card.setForeground(ring);
         }
+    }
+
+    /** MEETUBE: the thumbnail's average color, lifted to a bright glow: the same tint as the blurred backdrop. */
+    private static int ambientColor(ComplexImageCardView card) {
+        android.graphics.drawable.Drawable thumb = card.getMainImageView() != null ? card.getMainImageView().getDrawable() : null;
+        if (thumb == null || thumb.getIntrinsicWidth() <= 0 || thumb.getIntrinsicHeight() <= 0) {
+            return 0xFFFFFFFF;
+        }
+        android.graphics.Bitmap px = android.graphics.Bitmap.createBitmap(8, 8, android.graphics.Bitmap.Config.ARGB_8888);
+        android.graphics.Rect old = new android.graphics.Rect(thumb.getBounds());
+        thumb.setBounds(0, 0, 8, 8);
+        thumb.draw(new android.graphics.Canvas(px));
+        thumb.setBounds(old);
+        // the thumbnail's most common hue (12 buckets, grey pixels ignored), averaged: the color that fills the blur
+        float[] hsv = new float[3];
+        float[] weight = new float[12], sumS = new float[12], sumV = new float[12], sumX = new float[12], sumY = new float[12];
+        for (int y = 0; y < 8; y++) {
+            for (int x = 0; x < 8; x++) {
+                android.graphics.Color.colorToHSV(px.getPixel(x, y), hsv);
+                if (hsv[1] < 0.15f || hsv[2] < 0.15f) {
+                    continue;
+                }
+                int b = (int) (hsv[0] / 30f) % 12;
+                double rad = Math.toRadians(hsv[0]);
+                weight[b]++;
+                sumS[b] += hsv[1];
+                sumV[b] += hsv[2];
+                sumX[b] += (float) Math.cos(rad);
+                sumY[b] += (float) Math.sin(rad);
+            }
+        }
+        int top = 0;
+        for (int b = 1; b < 12; b++) {
+            if (weight[b] > weight[top]) {
+                top = b;
+            }
+        }
+        if (weight[top] == 0) {
+            return 0xE6FFFFFF; // a grey thumbnail: a white rim
+        }
+        float hue = (float) Math.toDegrees(Math.atan2(sumY[top], sumX[top]));
+        hsv = new float[] {hue < 0 ? hue + 360 : hue, sumS[top] / weight[top], sumV[top] / weight[top]};
+        hsv[1] = Math.min(1f, Math.max(hsv[1], 0.45f));
+        hsv[2] = Math.max(hsv[2], 0.85f);
+        return android.graphics.Color.HSVToColor(0xE6, hsv);
     }
 
     /** MeeTube's own sidebar icons in place of SmartTube's; pinned channels and playlists keep their avatars. */

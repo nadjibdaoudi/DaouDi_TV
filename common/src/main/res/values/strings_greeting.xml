@@ -3,4 +3,6 @@
     <!-- MEETUBE: browse-title greeting and its User interface setting. -->
     <string name="greeting_hey">Hey, %s</string>
     <string name="title_greeting">Greeting in the top bar</string>
+    <string name="clock_logo">Show the app icon next to the clock</string>
+    <string name="sidebar_rail">Show the sidebar icon rail</string>
 </resources>
