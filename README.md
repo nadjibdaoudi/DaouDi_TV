@@ -55,7 +55,7 @@ A new sidebar, and search that finds Shorts.
 See every change in the [changelog](CHANGELOG.md).
 
 <p align="center">
-<img src=".github/assets/meetube/tv_shorts_grid.jpg" width="49%" alt="The Shorts grid, the focused short lifted with a white ring">
+<img src=".github/assets/meetube/tv_shorts_grid.jpg" width="49%" alt="The Shorts grid, the focused short lifted with a glowing ring">
 <img src=".github/assets/meetube/tv_subscriptions.jpg" width="49%" alt="Subscriptions: every channel as a round avatar">
 </p>
 
