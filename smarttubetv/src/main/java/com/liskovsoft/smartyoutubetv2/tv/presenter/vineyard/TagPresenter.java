@@ -49,11 +49,12 @@ public class TagPresenter extends LongClickPresenter {
     }
 
     private static void updateCardBackgroundColor(TagCardView view, boolean selected) {
-        view.setBackgroundColor(selected ? sSelectedBackgroundColor : sDefaultBackgroundColor);
+        // MEETUBE: glass pill, white when focused, as on Home
+        view.setBackgroundResource(selected ? R.drawable.tag_pill_selected : R.drawable.tag_glass_pill);
     }
 
     private static void updateCardTextColor(TagCardView view, boolean selected) {
-        view.setTextColor(selected ? sSelectedTextColor : sDefaultTextColor);
+        view.setTextColor(selected ? 0xFF000000 : sDefaultTextColor);
     }
 
     @Override

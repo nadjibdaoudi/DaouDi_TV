@@ -43,6 +43,7 @@ public class SearchPresenter extends BasePresenter<SearchView> implements VideoG
     private int mTypeOptions;
     private int mFeatureOptions;
     private int mSortingOptions;
+    private static final String FILTER_PREFIX = "meetube:search_filter:";
     private Video mCurrentVideo;
 
     private SearchPresenter(Context context) {
@@ -95,6 +96,9 @@ public class SearchPresenter extends BasePresenter<SearchView> implements VideoG
 
     @Override
     public void onVideoItemSelected(Video item) {
+        if (isFilterItem(item)) {
+            return;
+        }
         com.liskovsoft.smartyoutubetv2.common.misc.FormatPrefetch.onFocus(item); // MEETUBE
         mCurrentVideo = item;
     }
@@ -446,6 +450,31 @@ public class SearchPresenter extends BasePresenter<SearchView> implements VideoG
                 break;
             }
         }
+    }
+
+    /** MEETUBE: a pill item: its sectionId is the filter (0 all, a TYPE_ flag incl. TYPE_SHORTS, or FEATURE_LIVE). */
+    public static Video createFilterItem(String title, int filter) {
+        Video item = new Video();
+        item.title = title;
+        item.channelId = FILTER_PREFIX + filter;
+        item.sectionId = filter;
+        return item;
+    }
+
+    public static boolean isFilterItem(Video item) {
+        return item != null && item.channelId != null && item.channelId.startsWith(FILTER_PREFIX);
+    }
+
+    public boolean isFilterActive(Video item) {
+        int filter = mTypeOptions != 0 ? mTypeOptions : mFeatureOptions == SearchOptions.FEATURE_LIVE ? mFeatureOptions : 0;
+        return isFilterItem(item) && item.sectionId == filter;
+    }
+
+    public void onFilterClicked(Video item) {
+        int filter = (int) item.sectionId;
+        mFeatureOptions = filter == SearchOptions.FEATURE_LIVE ? filter : 0;
+        mTypeOptions = filter > 0 && filter != SearchOptions.FEATURE_LIVE ? filter : 0;
+        loadSearchResult();
     }
 
     private void loadSearchResult() {

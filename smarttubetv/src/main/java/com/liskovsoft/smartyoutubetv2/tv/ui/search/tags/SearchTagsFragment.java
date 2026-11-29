@@ -6,7 +6,11 @@ import android.text.TextUtils;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.leanback.widget.ArrayObjectAdapter;
 import androidx.leanback.widget.HeaderItem;
+import com.liskovsoft.mediaserviceinterfaces.data.SearchOptions;
+import com.liskovsoft.smartyoutubetv2.tv.R;
+import com.liskovsoft.smartyoutubetv2.tv.presenter.HomeChipPresenter;
 import androidx.leanback.widget.ListRow;
 import androidx.leanback.widget.ObjectAdapter;
 import androidx.leanback.widget.Presenter;
@@ -42,6 +46,7 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
     private String mNewQuery;
     private VideoCardPresenter mCardPresenter;
     private ShortsCardPresenter mShortsPresenter;
+    private ArrayObjectAdapter mFilterAdapter;
     private SearchData mSearchData;
     private boolean mIsFragmentCreated;
     private CrashRestorer mCrashRestorer;
@@ -58,8 +63,16 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
         mIsFragmentCreated = true;
         mSearchPresenter = SearchPresenter.instance(getContext());
         mSearchPresenter.setView(this);
-        mCardPresenter = new VideoCardPresenter();
-        mShortsPresenter = new ShortsCardPresenter();
+        mCardPresenter = new VideoCardPresenter(true); // MEETUBE: Home's glass cards
+        mShortsPresenter = new ShortsCardPresenter(true);
+        mFilterAdapter = new ArrayObjectAdapter(new HomeChipPresenter());
+        int[][] filters = {{R.string.search_filter_all, 0}, {R.string.search_filter_videos, SearchOptions.TYPE_VIDEO},
+                {R.string.search_filter_shorts, SearchOptions.TYPE_SHORTS}, {R.string.video_feature_live, SearchOptions.FEATURE_LIVE},
+                {R.string.search_filter_channels, SearchOptions.TYPE_CHANNEL}, {R.string.search_filter_playlists, SearchOptions.TYPE_PLAYLIST},
+                {R.string.search_filter_movies, SearchOptions.TYPE_MOVIE}};
+        for (int[] filter : filters) {
+            mFilterAdapter.add(SearchPresenter.createFilterItem(getString(filter[0]), filter[1]));
+        }
         mSearchGroupAdapters = new HashMap<>();
         mSearchData = SearchData.instance(getContext());
 
@@ -74,6 +87,25 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
         mCardPresenter.setOnItemViewLongPressedListener(listener);
         mShortsPresenter.setOnItemViewLongPressedListener(listener);
         setSearchTagsLongPressListener(listener);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull android.view.View view, @Nullable Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        // MEETUBE: frosted glass circles
+        androidx.leanback.widget.SearchOrbView.Colors glass = new androidx.leanback.widget.SearchOrbView.Colors(0x33FFFFFF, 0x66FFFFFF, android.graphics.Color.WHITE);
+        setSearchAffordanceColors(glass);
+        for (int id : new int[] {R.id.lb_search_bar_speech_orb, R.id.search_settings_orb, R.id.lb_search_bar_search_orb}) {
+            android.view.View orb = view.findViewById(id);
+            if (orb instanceof androidx.leanback.widget.SearchOrbView) {
+                ((androidx.leanback.widget.SearchOrbView) orb).setOrbColors(glass);
+                // A selector isn't a GradientDrawable, so SearchOrbView's color tint skips it; the circle follows the orb's focus
+                android.view.View circle = orb.findViewById(R.id.search_orb);
+                circle.setBackgroundResource(R.drawable.search_orb_glass);
+                circle.setDuplicateParentStateEnabled(true);
+                circle.refreshDrawableState();
+            }
+        }
     }
 
     @Override
@@ -107,6 +139,8 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
         if (!mIsFragmentCreated) {
             mSearchPresenter.onViewResumed();
         }
+
+        ((LeanbackActivity) requireActivity()).getBackgroundManager().setBrowseGlassEnabled(true); // MEETUBE: the blurred backdrop
 
         mIsFragmentCreated = false;
     }
@@ -239,7 +273,10 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
 
     @Override
     protected void onItemViewClicked(Object item) {
-        if (item instanceof Video) {
+        if (item instanceof Video && SearchPresenter.isFilterItem((Video) item)) {
+            mSearchPresenter.onFilterClicked((Video) item);
+            mFilterAdapter.notifyArrayItemRangeChanged(0, mFilterAdapter.size());
+        } else if (item instanceof Video) {
             mSearchPresenter.onVideoItemClicked((Video) item);
         } else if (item instanceof Tag) {
             startSearch(((Tag) item).tag, false);
@@ -251,6 +288,8 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
         if (item instanceof Video) {
             mSearchPresenter.onVideoItemSelected((Video) item);
             checkScrollEnd((Video) item);
+            ((LeanbackActivity) requireActivity()).getBackgroundManager()
+                    .setBackgroundFrom(SearchPresenter.isFilterItem((Video) item) ? null : (Video) item);
         }
     }
 
@@ -351,6 +390,9 @@ public class SearchTagsFragment extends SearchTagsFragmentBase {
         VideoGroupObjectAdapter existingAdapter = mSearchGroupAdapters.get(mediaGroupId);
 
         if (existingAdapter == null) {
+            if (!containsAdapter(mFilterAdapter)) { // MEETUBE: the pills sit above the first results row
+                ((ArrayObjectAdapter) getResultsAdapter()).add(new HomeChipPresenter.ChipRow(mFilterAdapter));
+            }
             VideoGroupObjectAdapter mediaGroupAdapter = new VideoGroupObjectAdapter(group, group.isShorts() ? mShortsPresenter : mCardPresenter);
 
             mSearchGroupAdapters.put(mediaGroupId, mediaGroupAdapter);

@@ -122,4 +122,16 @@
     <string name="text_post_results_title">Posts for %s</string>
     <string name="text_no_results">No results</string>
     <string name="error_message_network_needed">Oops, you need a network connection to do that!</string>
+    <!-- MEETUBE: search filter pills -->
+    <string name="search_filter_all">All</string>
+    <string name="search_filter_videos">Videos</string>
+    <string name="search_filter_shorts">Shorts</string>
+    <string name="search_filter_channels">Channels</string>
+    <string name="search_filter_playlists">Playlists</string>
+    <string name="search_filter_movies">Movies</string>
+    <!-- MEETUBE: glass search field: dim at rest, brighter when focused -->
+    <integer name="lb_search_bar_text_mode_background_alpha">110</integer>
+    <integer name="lb_search_bar_speech_mode_background_alpha">255</integer>
+    <color name="lb_search_bar_text_speech_mode">#FFFFFFFF</color>
+    <color name="lb_search_bar_hint_speech_mode">#B3FFFFFF</color>
 </resources>

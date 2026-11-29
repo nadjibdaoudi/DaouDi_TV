@@ -26,7 +26,9 @@ import com.liskovsoft.smartyoutubetv2.common.prefs.SearchData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 import com.liskovsoft.smartyoutubetv2.tv.adapter.vineyard.PaginationAdapter;
 import com.liskovsoft.smartyoutubetv2.tv.adapter.vineyard.TagAdapter;
-import com.liskovsoft.smartyoutubetv2.tv.presenter.CustomListRowPresenter;
+import com.liskovsoft.smartyoutubetv2.tv.presenter.HomeChipPresenter;
+import com.liskovsoft.smartyoutubetv2.tv.ui.browse.BrowseGlassStyle;
+import androidx.leanback.widget.ClassPresenterSelector;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.base.OnItemLongPressedListener;
 import com.liskovsoft.smartyoutubetv2.tv.presenter.vineyard.TagPresenter;
 import com.liskovsoft.smartyoutubetv2.tv.ui.mod.leanback.misc.ProgressBarManager;
@@ -61,9 +63,15 @@ public abstract class SearchTagsFragmentBase extends SearchSupportFragment
         super.onCreate(savedInstanceState);
 
         mProgressBarManager = new ProgressBarManager();
-        mResultsPresenter = new CustomListRowPresenter();
-        mResultsPresenter.enableChildRoundedCorners(getMainUIData().isUiTweakEnabled(MainUIData.UI_TWEAK_ROUNDED_CORNERS));
-        mResultsAdapter = new ArrayObjectAdapter(mResultsPresenter);
+        // MEETUBE: Home's glass rows and its pill row; the cards own their 12dp outline
+        mResultsPresenter = BrowseGlassStyle.rowPresenter();
+        mResultsPresenter.enableChildRoundedCorners(false);
+        mResultsPresenter.setShadowEnabled(false);
+        mResultsPresenter.setHeaderPresenter(BrowseGlassStyle.rowHeaderPresenter());
+        ClassPresenterSelector selector = new ClassPresenterSelector();
+        selector.addClassPresenter(ListRow.class, mResultsPresenter);
+        selector.addClassPresenter(HomeChipPresenter.ChipRow.class, HomeChipPresenter.rowPresenter());
+        mResultsAdapter = new ArrayObjectAdapter(selector);
         mTagsPresenter = new TagPresenter();
         mSearchTagsAdapter = new TagAdapter(getContext(), mTagsPresenter, "");
         setSearchResultProvider(this);
@@ -196,7 +204,8 @@ public abstract class SearchTagsFragmentBase extends SearchSupportFragment
         mSearchTagsAdapter.setTag(query);
         mResultsAdapter.clear();
         mSearchTagsAdapter.clear();
-        performTagSearch(mSearchTagsAdapter);
+        // MEETUBE: no suggested-words row on the search page
+        //performTagSearch(mSearchTagsAdapter);
     }
 
     private void performTagSearch(TagAdapter adapter) {

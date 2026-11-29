@@ -21,6 +21,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.liskovsoft.smartyoutubetv2.common.app.models.data.Video;
 import com.liskovsoft.smartyoutubetv2.common.app.presenters.BrowsePresenter;
+import com.liskovsoft.smartyoutubetv2.common.app.presenters.SearchPresenter;
 import com.liskovsoft.smartyoutubetv2.common.prefs.MainUIData;
 import com.liskovsoft.smartyoutubetv2.tv.R;
 
@@ -79,7 +80,7 @@ public final class HomeChipPresenter extends Presenter {
                 ObjectAdapter adapter = ((ListRow) item).getAdapter();
                 BrowsePresenter browse = BrowsePresenter.instance(holder.view.getContext());
                 for (int i = 0; i < adapter.size(); i++) {
-                    if (browse.isHomeChipActive((Video) adapter.get(i))) {
+                    if (isActive(holder.view, (Video) adapter.get(i))) {
                         ((ListRowPresenter.ViewHolder) holder).getGridView().setSelectedPosition(i);
                         break;
                     }
@@ -92,6 +93,12 @@ public final class HomeChipPresenter extends Presenter {
         presenter.setSelectEffectEnabled(false);
         presenter.setSyncActivatePolicy(RowPresenter.SYNC_ACTIVATED_CUSTOM); // MEETUBE: each chip owns its active state.
         return presenter;
+    }
+
+    /** Home's feed chips and Search's filter pills share this look. */
+    private static boolean isActive(View view, Video chip) {
+        return SearchPresenter.isFilterItem(chip) ? SearchPresenter.instance(view.getContext()).isFilterActive(chip) :
+                BrowsePresenter.instance(view.getContext()).isHomeChipActive(chip);
     }
 
     /** Read once per row: the setting asks for a restart. */
@@ -177,7 +184,7 @@ public final class HomeChipPresenter extends Presenter {
         Video chip = (Video) item;
         TextView pill = (TextView) holder.view;
         pill.setText(chip.getTitle());
-        pill.setActivated(BrowsePresenter.instance(pill.getContext()).isHomeChipActive(chip));
+        pill.setActivated(isActive(pill, chip));
         recolor(pill, Boolean.TRUE.equals(pill.getTag()));
     }
 
