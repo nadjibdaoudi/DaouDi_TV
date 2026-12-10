@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <!-- NOTE: Please don't translate this file. All strings have been moved to the common module. -->
-    <string translatable="false" name="app_name"><![CDATA[SmartTube]]></string>
+    <string translatable="false" name="app_name"><![CDATA[DaouDi TV]]></string>
     <string translatable="false" name="browse_title"><![CDATA[DaouDi TV]]></string>
     <!-- MEETUBE: Explore feeds use Home chips instead of a sidebar group label. -->
     <string name="related_movies">Related Videos</string>

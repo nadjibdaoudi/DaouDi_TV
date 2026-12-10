@@ -129,8 +129,8 @@ android {
     // https://stackoverflow.com/questions/18332474/how-to-set-versionname-in-apk-filename-using-gradle
     applicationVariants.all { variant ->
         variant.outputs.all { output ->
-            // MEETUBE: MeeTubeTV_0.0.1_armeabi-v7a.apk (the release assets' names)
-            def project = "MeeTubeTV"
+            // DaouDi TV: DaouDiTV_1.1.5_armeabi-v7a.apk (the release assets' names)
+            def project = "DaouDiTV"
             def version = variant.versionName
             def arch = output.getFilter(com.android.build.OutputFile.ABI)
             arch = arch != null ? arch : "universal"
@@ -169,7 +169,7 @@ android {
             targetSdkVersion project.properties.compileSdkVersion
         }
         ststable {
-            applicationId "io.yash.meetube.tv"
+            applicationId "io.nadjibdaoudi.DaouDi.tv"
             targetSdkVersion project.properties.compileSdkVersion
         }
         stfdroid {

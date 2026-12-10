@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- MEETUBE: the TV manifest on main of yashoncode/meetube-tv (bumped in each stable TV release commit). Never the phone
-    app's releases/latest/download/meetube.json, which offers the phone APK. -->
+    <!-- DaouDi TV: the TV manifest on main of nadjibdaoudi/DaouDi_TV (bumped in each stable TV release commit). -->
     <string-array name="update_urls">
-        <item>https://raw.githubusercontent.com/yashoncode/meetube-tv/main/meetube_tv.json</item>
+        <item>https://raw.githubusercontent.com/nadjibdaoudi/DaouDi_TV/main/meetube_tv.json</item>
     </string-array>
 </resources>

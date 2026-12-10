@@ -1,5 +1,5 @@
 name: Feature request
-description: Suggest something MeeTube TV should do
+description: Suggest something DaouDi TV should do
 title: "[Feature]: "
 labels: [enhancement]
 
@@ -7,7 +7,7 @@ body:
   - type: textarea
     id: what
     attributes:
-      label: What would you like MeeTube TV to do?
+      label: What would you like DaouDi TV to do?
       placeholder: "Add 'Not interested' to the menu on a video in Home"
     validations:
       required: true

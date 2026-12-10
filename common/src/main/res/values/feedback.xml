@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <!-- MEETUBE: feedback goes to MeeTube's GitHub -->
+    <!-- DaouDi TV: feedback goes to DaouDi_TV's GitHub -->
     <string-array name="feedback">
-        <item>GitHub|https://github.com/yashoncode/meetube-tv/issues</item>
+        <item>GitHub|https://github.com/nadjibdaoudi/DaouDi_TV/issues</item>
     </string-array>
 </resources>

@@ -1,0 +1,88 @@
+# Builds DaouDi TV on every push to main and on manual workflow_dispatch.
+# With signing secrets (SIGNING_KEY, KEY_STORE_PASSWORD, ALIAS, KEY_PASSWORD) it builds signed
+# release APKs; without them it builds debug-signed APKs and keeps them as workflow artifacts.
+name: Build TV
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-tv-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: '17'
+          distribution: 'temurin'
+          cache: 'gradle'
+
+      - name: Signing key
+        id: sign
+        env:
+          SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+          KEY_STORE_PASSWORD: ${{ secrets.KEY_STORE_PASSWORD }}
+          ALIAS: ${{ secrets.ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          if [ -z "$SIGNING_KEY" ]; then
+            echo "type=Debug" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          echo "$SIGNING_KEY" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          {
+            echo "storeFile=$RUNNER_TEMP/release.jks"
+            echo "storePassword=$KEY_STORE_PASSWORD"
+            echo "keyAlias=$ALIAS"
+            echo "keyPassword=$KEY_PASSWORD"
+          } > keystore.properties
+          echo "type=Release" >> "$GITHUB_OUTPUT"
+
+      - name: Build
+        run: |
+          chmod +x gradlew
+          ./gradlew :smarttubetv:assembleStstable${{ steps.sign.outputs.type }}
+
+      - name: Collect APKs
+        id: meta
+        run: |
+          mkdir -p dist
+          type=${{ steps.sign.outputs.type }}
+          cp smarttubetv/build/outputs/apk/ststable/${type,,}/*.apk dist/
+          ls -lh dist
+          version=$(grep -oP 'versionName "\K[0-9]+\.[0-9]+\.[0-9]+' smarttubetv/build.gradle | head -n 1)
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          {
+            echo "### DaouDi TV $version (${{ steps.sign.outputs.type }})"
+            echo
+            echo "Commit \`${GITHUB_SHA::7}\` on \`${GITHUB_REF_NAME}\`"
+            echo
+            echo "| APK | Size | SHA-256 |"
+            echo "|---|---|---|"
+            for f in dist/*.apk; do
+              echo "| $(basename "$f") | $(du -h "$f" | cut -f1) | \`$(sha256sum "$f" | cut -d' ' -f1)\` |"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Keep APKs
+        uses: actions/upload-artifact@v4
+        with:
+          name: DaouDi TV ${{ steps.meta.outputs.version }} ${{ steps.sign.outputs.type }} ${{ github.run_number }}
+          path: dist/*.apk
+          retention-days: 14
+          if-no-files-found: error

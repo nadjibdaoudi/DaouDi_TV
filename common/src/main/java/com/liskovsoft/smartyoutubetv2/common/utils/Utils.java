@@ -115,7 +115,8 @@ public class Utils {
             "org.smarttube.beta",
             "org.smarttube.stable",
             "app.smarttube.fdroid",
-            "io.yash.meetube.tv", // MEETUBE: full About page (donations, links), not the "MOD" one
+            "io.yash.meetube.tv",
+            "io.nadjibdaoudi.DaouDi.tv", // DaouDi TV: full About page (links), not the "MOD" one
     };
     public static final String[] BACKUP_PREFS = {
             "yt_service_prefs.xml",

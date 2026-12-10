@@ -12,9 +12,9 @@ Clear glass, no ads, and videos that start the moment you press OK.
 ![Android 4.2+](https://img.shields.io/badge/Android-4.2%2B-3ddc84?logo=android&logoColor=white)
 [![License: MIT](https://img.shields.io/github/license/nadjibdaoudi/DaouDi_TV?color=e8743b)](LICENSE)
 
-### [⬇ Download DaouDi TV](#install)
+### [⬇ Download DaouDi TV](https://nadjibdaoudi.github.io/DaouDi.APK/)
 
-[What's new](https://github.com/nadjibdaoudi/DaouDi_TV/releases/latest) · [All changes](CHANGELOG.md) · [On a phone? Get DaouDi](#daoudi-for-your-phone)
+[Official Download Portal](https://nadjibdaoudi.github.io/DaouDi.APK/) · [What's new](https://github.com/nadjibdaoudi/DaouDi_TV/releases/latest) · [All changes](CHANGELOG.md) · [On a phone? Get DaouDi](#daoudi-for-your-phone)
 
 <img src=".github/assets/meetube/tv_home.jpg" width="49%" alt="Home: the sidebar as a slim icon rail, the chips and the clock in one glass bar">
 <img src=".github/assets/meetube/tv_player.jpg" width="49%" alt="The player: the title at the top, the buttons in one row at the bottom">
@@ -28,7 +28,7 @@ Clear glass, no ads, and videos that start the moment you press OK.
 
 ## Install
 
-1. On your TV, download the APK for your TV from the [latest release](https://github.com/nadjibdaoudi/DaouDi_TV/releases/latest), with the Downloader app or any browser.
+1. On your TV, download the APK for your TV from the [Official Download Portal](https://nadjibdaoudi.github.io/DaouDi.APK/) or the [latest release](https://github.com/nadjibdaoudi/DaouDi_TV/releases/latest), with the Downloader app or any browser.
 
 2. Open it. Android will ask you to allow installs from that app.
 3. That's it. Sign in with a code to see your subscriptions, or skip that.
@@ -129,9 +129,9 @@ Bug reports and ideas are welcome in [Issues](https://github.com/nadjibdaoudi/Da
 
 Want DaouDi on your phone too? Same idea, no ads, built for phones and tablets.
 
-<p align="center"><img src=".github/assets/meetube/showcase.webp" width="100%" alt="DaouDi on a phone"></p>
+<p align="center"><img src=".github/assets/meetube/phone_showcase.webp" width="100%" alt="DaouDi on a phone"></p>
 
-Get the APK from [DaouDi's Releases](https://github.com/nadjibdaoudi/DaouDi/releases/latest):
+Get the APK from the [Official Download Portal](https://nadjibdaoudi.github.io/DaouDi.APK/) or [DaouDi's Releases](https://github.com/nadjibdaoudi/DaouDi/releases/latest):
 
 | Your device | File |
 |:--|:--|

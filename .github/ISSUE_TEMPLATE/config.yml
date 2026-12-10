@@ -1,8 +1,11 @@
 blank_issues_enabled: false
 contact_links:
-  - name: On a phone? MeeTube bugs and ideas
-    url: https://github.com/yashoncode/meetube/issues/new/choose
-    about: MeeTube for phones and tablets has its own tracker.
-  - name: Using SmartTube (not MeeTube TV)?
+  - name: On a phone? DaouDi bugs and ideas
+    url: https://github.com/nadjibdaoudi/DaouDi/issues/new/choose
+    about: DaouDi for phones and tablets has its own tracker.
+  - name: Official Download Portal
+    url: https://nadjibdaoudi.github.io/DaouDi.APK/
+    about: Download DaouDi and DaouDi TV APK builds and verify SHA-256 checksums.
+  - name: Using SmartTube (not DaouDi TV)?
     url: https://github.com/yuliskov/SmartTube/issues
-    about: MeeTube TV and SmartTube are separate apps. Please report SmartTube bugs in SmartTube's tracker.
+    about: DaouDi TV and SmartTube are separate apps. Please report SmartTube bugs in SmartTube's tracker.

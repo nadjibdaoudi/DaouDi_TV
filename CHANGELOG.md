@@ -1,8 +1,8 @@
 <div align="center">
 
-# MeeTube TV Changelog
+# DaouDi TV Changelog
 
-Every MeeTube TV release, newest first. The phone app has its own changelog in [MeeTube](https://github.com/yashoncode/meetube/blob/main/CHANGELOG.md).
+Every DaouDi TV release, newest first. The phone app has its own changelog in [DaouDi](https://github.com/nadjibdaoudi/DaouDi/blob/main/CHANGELOG.md).
 
 </div>
 

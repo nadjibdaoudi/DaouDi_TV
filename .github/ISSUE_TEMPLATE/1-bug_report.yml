@@ -1,5 +1,5 @@
 name: Bug report
-description: Something in MeeTube TV doesn't work
+description: Something in DaouDi TV doesn't work
 title: "[Bug]: "
 labels: [bug]
 
@@ -7,14 +7,14 @@ body:
   - type: markdown
     attributes:
       value: |
-        Thanks for reporting a MeeTube TV bug. On a phone or tablet? Report it in [MeeTube's tracker](https://github.com/yashoncode/meetube/issues/new/choose).
+        Thanks for reporting a DaouDi TV bug. On a phone or tablet? Report it in [DaouDi's tracker](https://github.com/nadjibdaoudi/DaouDi/issues/new/choose).
 
   - type: checkboxes
     id: checklist
     attributes:
       label: Checklist
       options:
-        - label: "I searched the [open and closed issues](https://github.com/yashoncode/meetube-tv/issues?q=is%3Aissue) and this isn't there yet."
+        - label: "I searched the [open and closed issues](https://github.com/nadjibdaoudi/DaouDi_TV/issues?q=is%3Aissue) and this isn't there yet."
           required: true
         - label: "This issue is about one bug."
           required: true
@@ -22,7 +22,7 @@ body:
   - type: input
     id: app-version
     attributes:
-      label: MeeTube TV version
+      label: DaouDi TV version
       description: Settings → About.
       placeholder: "1.1.0"
     validations:
